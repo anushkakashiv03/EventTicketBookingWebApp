@@ -1,41 +1,175 @@
-# BookMyShow - Online Event Ticket Booking Application
+# Event Ticket Booking System
 
-This is a simple BookMyShow application, used for online events or shows ticket booking. An Admin can add the Theatre details, and he can do all the operations, simply CRUD operation. A user can register themselves by giving their valid details. User has to be logged in for booking the tickets. User also can be resetting their password by giving the valid credentials. Users also getting the ticket on their valid mail.
+A full-stack web application for booking event tickets built with Spring Boot and MySQL.
 
-## Backend
-- Java
-- Spring Boot
-- MySQL Database
+## Overview
 
-## Configuration and Integration
+This application allows users to browse events, book tickets, and manage bookings. Admins can manage events and view statistics through a dedicated dashboard.
+
+## Features
+
+**User Features**
+- User registration and authentication
+- Browse and search events by name, category, or date
+- Real-time seat availability
+- Book tickets with multiple pricing tiers
+- View and cancel bookings
+- Password reset via OTP
+
+**Admin Features**
+- Event management (Create, Read, Update, Delete)
+- Dashboard with statistics
+- Booking overview
+
+## Technology Stack
+
+**Backend**
+- Java 17
+- Spring Boot 3.1.5
+- Spring Data JPA
+- MySQL 8.0
 - Maven
+
+**Frontend**
+- HTML5
+- CSS3
+- JavaScript
 
 ## Prerequisites
 
-To run the group project, ensure you have the following prerequisites installed:
+- Java JDK 17 or higher
+- MySQL Server 8.0 or higher
+- Maven 3.6 or higher
+- IDE (Eclipse/IntelliJ/VS Code)
 
-- Java JDK 11 or higher
-- Maven build tool
-- MySQL database server
-- IDE (e.g., IntelliJ, Eclipse)
+---
 
-## Setup Instructions
+## Installation
 
-1. Clone the repository to your local machine.
-2. Open the project module in your preferred IDE.
-3. Build and run the application using Maven:
-4. The application should now be running on the specified port (e.g., `http://localhost:8080`).
+### 1. Clone Repository
+```bash
+git clone https://github.com/yourusername/event-ticket-booking.git
+cd event-ticket-booking
+```
 
-## Current Features
+### 2. Configure Database
+Edit `src/main/resources/application.properties`:
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/MovieTicketBooking
+spring.datasource.username=root
+spring.datasource.password=YOUR_PASSWORD
+```
 
-1. Display events and shows information and the corresponding events shown in the event details.
-2. Platform member registration and login.
-3. Support event tickets reservation for registered members only.
-4. Members can resetting their password.
-5. Members can getting the booked ticket details on their valid Mail ID.
+### 3. Create Database
+```sql
+CREATE DATABASE MovieTicketBooking;
+USE MovieTicketBooking;
 
-## Future Enhancement
-- [ ] Adding the front-end and integrate together.
-- [ ] Enable searchbar function
-- [ ] Add calendar to booking system
-- [ ] Deploy on a Cloud platform
+CREATE TABLE admin (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    admin_name VARCHAR(255) NOT NULL UNIQUE,
+    admin_password VARCHAR(255) NOT NULL,
+    status VARCHAR(50) DEFAULT 'Logged Out'
+);
+
+INSERT INTO admin VALUES (1, 'admin', 'admin123', 'Logged Out');
+```
+
+### 4. Run Application
+```bash
+mvn clean install
+mvn spring-boot:run
+```
+
+### 5. Access Application
+- Main Application: http://localhost:9090/complete.html
+- API Documentation: http://localhost:9090/swagger-ui.html
+
+---
+
+## API Endpoints
+
+### User APIs
+- `POST /user/register` - Register new user
+- `POST /user/login` - User login
+- `GET /user/signout` - User logout
+- `GET /user/profile` - Get user profile
+- `POST /user/resetPassword` - Request password reset
+- `POST /user/verifyOTP` - Verify OTP and reset password
+
+### Admin APIs
+- `POST /admin/login` - Admin login
+- `POST /admin/logout` - Admin logout
+
+### Event APIs
+- `GET /shows/allShows` - Get all events
+- `GET /shows/getShow` - Get event by name
+- `GET /shows/search` - Search events
+- `GET /shows/filterByCategory` - Filter by category
+- `GET /shows/filterByDate` - Filter by date
+- `POST /shows/addShow` - Add event (Admin)
+- `PUT /shows/updateShow` - Update event (Admin)
+- `POST /shows/removeShow` - Delete event (Admin)
+
+### Booking APIs
+- `POST /shows/book` - Book tickets
+- `GET /shows/myBookings` - Get user bookings
+- `POST /shows/cancelBooking` - Cancel booking
+
+---
+
+## Project Structure
+
+```
+src/main/java/
+├── Config/
+│   ├── GlobalExceptionHandler.java
+│   ├── OpenAPIConfig.java
+│   └── WebConfig.java
+├── Controller/
+│   ├── AdminController.java
+│   ├── ShowController.java
+│   └── UserController.java
+├── Model/
+│   ├── Admin.java
+│   ├── Booking.java
+│   ├── Shows.java
+│   └── User.java
+├── Repository/
+│   ├── AdminRepo.java
+│   ├── BookingRepo.java
+│   ├── ShowRepo.java
+│   └── UserRepo.java
+└── Service/
+    ├── AdminService.java
+    ├── EmailService.java
+    ├── ShowService.java
+    └── UserService.java
+
+src/main/resources/
+├── static/
+│   ├── complete.html
+│   ├── about.html
+│   └── contact.html
+└── application.properties
+```
+
+---
+
+## Default Credentials
+
+**Admin Login**
+- Username: `admin`
+- Password: `admin123`
+
+---
+
+## License
+
+This project is licensed under the MIT License.
+
+---
+
+## Contact
+
+For questions or support, please open an issue in the repository.

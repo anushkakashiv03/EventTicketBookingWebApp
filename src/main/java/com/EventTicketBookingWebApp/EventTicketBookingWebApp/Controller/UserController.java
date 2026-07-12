@@ -68,4 +68,13 @@ public class UserController {
     private String verifyOTP(@RequestBody ResetDTO user) throws NoSuchAlgorithmException{
         return userService.verifyOTP(user);
     }
+
+    @GetMapping("profile")
+    @Operation(
+            summary = "Get User Profile",
+            description = "Get user profile information."
+    )
+    public User getProfile(@RequestParam String userEmail){
+        return userService.getUserProfile(userEmail);
+    }
 }

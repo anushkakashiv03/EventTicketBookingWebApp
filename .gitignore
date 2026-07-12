@@ -31,3 +31,39 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Documentation and Debug Files (Not needed on GitHub) ###
+BOOKING_FIX_COMPLETE.md
+BOOKING_FIX_HINDI.md
+BOOKINGS_PAGE_FIX.md
+COMPLETED_FEATURES.md
+debug_booking.sql
+FINAL_FIX_BOOKING_ISSUE.sql
+FINAL_STEPS_NOW.md
+fix_authentication_booking.sql
+FIX_AUTHENTICATION_FINAL.sql
+FIX_KAISE_KARE.md
+fix_user_status.sql
+FIXES_APPLIED.md
+GIT_PUSH_COMMANDS.md
+GITHUB_PUSH_FINAL_HINDI.md
+PRE_GITHUB_CHECKLIST.md
+PROJECT_COMPLETION_SUMMARY.md
+PROJECT_SUMMARY.md
+QUICK_FIX_STEPS.md
+QUICK_START_FINAL.md
+QUICK_START.md
+README_UPDATED.md
+REMAINING_FEATURES.md
+SETUP_GUIDE.md
+test_booking_flow.sql
+TEST_COMPLETE_PROJECT.md
+TESTING_GUIDE.md
+TROUBLESHOOTING.md
+
+### Compiled and Binary Files ###
+bin/
+*.class
+
+### Frontend Build Files ###
+frontend/node_modules/

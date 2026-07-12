@@ -1,5 +1,6 @@
 package com.EventTicketBookingWebApp.EventTicketBookingWebApp.Controller;
 
+import com.EventTicketBookingWebApp.EventTicketBookingWebApp.Model.DTO.AdminStatsDTO;
 import com.EventTicketBookingWebApp.EventTicketBookingWebApp.Service.AdminService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,4 +32,14 @@ public class AdminController {
         return adminService.adminLogout(adminName);
     }
 
+    @GetMapping("stats")
+    @Operation(
+            summary = "Get Admin Dashboard Statistics",
+            description = "Get total users, events, bookings, tickets sold, and revenue."
+    )
+    public AdminStatsDTO getAdminStats(){
+        return adminService.getAdminStats();
+    }
+
 }
+

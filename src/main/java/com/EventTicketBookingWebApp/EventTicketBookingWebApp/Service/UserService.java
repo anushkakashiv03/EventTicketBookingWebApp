@@ -17,9 +17,12 @@ public class UserService {
     @Autowired
     EmailService emailService;
     public String registerUser(User user) throws NoSuchAlgorithmException {
-            if(userRepo.existsByuserEmail(user.getUserEmail())){
+            if(userRepo.existsByUserEmail(user.getUserEmail())){
                 return "User Already Registered";
             }
+            // Always set initial status to Logged Out
+            user.setStatus("Logged Out");
+            
             String hashPass = passwordEncrypter.hashPasswordWithStaticSecret(user.getUserPassword());
             user.setUserPassword(hashPass);
             userRepo.save(user);
@@ -28,12 +31,12 @@ public class UserService {
 
 
     public String signIn(String email, String password) throws NoSuchAlgorithmException {
-        if(!userRepo.existsByuserEmail(email)){
+        if(!userRepo.existsByUserEmail(email)){
             return "Please Register";
         }
         String hashPass = passwordEncrypter.hashPasswordWithStaticSecret(password);
         User user =userRepo.findByUserEmail(email);
-        if(hashPass.equals(user.getUserPassword())){
+        if(user != null && hashPass.equals(user.getUserPassword())){
             user.setStatus("Logged In");
             userRepo.save(user);
             return "Login Successfully";
@@ -43,10 +46,14 @@ public class UserService {
     }
 
     public String signoutUser(String email) {
-        User user =userRepo.findByUserEmail(email);
+        User user = userRepo.findByUserEmail(email);
+        
+        if(user == null){
+            return "User not found";
+        }
 
-        if(user.getStatus().equals("Logged In")){
-            user.setStatus(("Logged Out"));
+        if(user.getStatus() != null && user.getStatus().equals("Logged In")){
+            user.setStatus("Logged Out");
             userRepo.save(user);
             return "Logout Successfully";
         }else {
@@ -55,7 +62,7 @@ public class UserService {
     }
 
     public String resetPassword(String email) {
-        if(!userRepo.existsByuserEmail((email))){
+        if(!userRepo.existsByUserEmail((email))){
             return "User Not Register";
         }
         User user = userRepo.findByUserEmail(email);
@@ -78,6 +85,10 @@ public class UserService {
             return "Invalid OTP";
         }
 
+    }
+
+    public User getUserProfile(String email) {
+        return userRepo.findByUserEmail(email);
     }
 
 }

@@ -13,10 +13,14 @@ import org.springframework.stereotype.Service;
 @AllArgsConstructor
 public class EmailService {
 
-    @Autowired
+    @Autowired(required = false)
     private final JavaMailSender javaMailSender;
 
     public void sendOtpEmail(String email, String otp) {
+        if (javaMailSender == null) {
+            System.out.println("Email not configured. OTP for " + email + ": " + otp);
+            return;
+        }
         try {
             MimeMessage message = javaMailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true);
@@ -37,6 +41,10 @@ public class EmailService {
 
 
     public void sendBookingMail(String userEmail, String showName, String venue, String classType, Integer tickets,Integer ticketPrice, Integer totalPrice) {
+        if (javaMailSender == null) {
+            System.out.println("Email not configured. Booking details for " + userEmail + " printed to console.");
+            return;
+        }
         try {
             MimeMessage message = javaMailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true);

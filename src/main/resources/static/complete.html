@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookMyShow - Event Ticket Booking</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; color: #333; }
+        .navbar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1rem 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+        .nav-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.8rem; font-weight: bold; color: white; }
+        .nav-menu { display: flex; gap: 2rem; }
+        .nav-link { color: white; text-decoration: none; font-weight: 500; cursor: pointer; transition: opacity 0.3s; }
+        .nav-link:hover { opacity: 0.8; }
+        .section { display: none; min-height: calc(100vh - 80px); }
+        .section.active { display: block; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem 20px; }
+        .hero { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center; padding: 100px 20px; min-height: calc(100vh - 80px); display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .hero h1 { font-size: 3rem; margin-bottom: 1rem; }
+        .hero p { font-size: 1.3rem; margin-bottom: 2rem; }
+        .btn { background: #667eea; color: white; border: none; padding: 12px 30px; border-radius: 5px; cursor: pointer; font-size: 1rem; transition: all 0.3s; width: 100%; }
+        .btn:hover { background: #5568d3; transform: translateY(-2px); }
+        .btn-large { padding: 15px 40px; font-size: 1.1rem; }
+        .btn-danger { background: #e74c3c; }
+        .btn-danger:hover { background: #c0392b; }
+        .shows-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem; }
+        .show-card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.3s; }
+        .show-card:hover { transform: translateY(-5px); box-shadow: 0 6px 12px rgba(0,0,0,0.15); }
+        .show-card h3 { color: #667eea; margin-bottom: 10px; }
+        .show-card p { margin: 8px 0; color: #666; }
+        .show-card img { width: 100%; height: 200px; object-fit: cover; border-radius: 5px; margin-bottom: 15px; }
+        .filters-bar { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        .filters-bar input, .filters-bar select { flex: 1; min-width: 200px; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; }
+        .filters-bar button { padding: 12px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .filters-bar button:hover { background: #5568d3; }
+        .ticket-info { display: flex; justify-content: space-between; margin: 15px 0; padding: 15px 0; border-top: 1px solid #eee; }
+        .ticket-class { text-align: center; }
+        .ticket-class strong { display: block; color: #667eea; font-size: 1.1rem; }
+        .auth-box { max-width: 500px; margin: 50px auto; background: white; border-radius: 10px; padding: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab { flex: 1; padding: 12px; border: none; background: #f0f0f0; cursor: pointer; border-radius: 5px; transition: all 0.3s; }
+        .tab.active { background: #667eea; color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tab-content h3 { margin-bottom: 20px; color: #333; }
+        .tab-content input, .tab-content textarea, .tab-content select { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; }
+        .tab-content textarea { resize: vertical; }
+        .tab-content a { color: #667eea; text-decoration: none; }
+        .dashboard-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .dashboard-content { display: none; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .dashboard-content.active { display: block; }
+        .show-form input, .show-form textarea { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; }
+        .ticket-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 20px 0; }
+        .ticket-type { background: #f8f9fa; padding: 15px; border-radius: 5px; }
+        .ticket-type h4 { color: #667eea; margin-bottom: 10px; }
+        .ticket-type input { width: 100%; margin-bottom: 10px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; padding: 30px; border-radius: 10px; max-width: 500px; width: 90%; position: relative; }
+        .close { position: absolute; right: 20px; top: 10px; font-size: 30px; cursor: pointer; color: #999; }
+        .close:hover { color: #333; }
+        .toast { position: fixed; top: 100px; right: 20px; padding: 15px 20px; border-radius: 5px; color: white; font-weight: 500; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 2000; display: none; }
+        .toast.show { display: block; animation: slideIn 0.3s ease-out; }
+        .toast.success { background: #27ae60; }
+        .toast.error { background: #e74c3c; }
+        @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .profile-card, .bookings-card { background: white; border-radius: 10px; padding: 30px; margin: 20px 0; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .profile-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px; }
+        .profile-field { padding: 15px; background: #f8f9fa; border-radius: 5px; }
+        .profile-field label { font-weight: bold; color: #667eea; display: block; margin-bottom: 5px; }
+        .profile-field p { margin: 0; color: #333; font-size: 1.1rem; }
+        .booking-item { border: 1px solid #eee; padding: 20px; margin: 15px 0; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .booking-item.cancelled { background: #fee; border-color: #fcc; }
+        .booking-details { flex: 1; }
+        .booking-details h4 { color: #667eea; margin: 0 0 10px 0; }
+        .booking-actions { display: flex; gap: 10px; }
+        .badge { display: inline-block; padding: 5px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; }
+        .badge.confirmed { background: #d4edda; color: #155724; }
+        .badge.cancelled { background: #f8d7da; color: #721c24; }
+        .badge.sold-out { background: #e74c3c; color: white; padding: 8px 15px; font-size: 0.9rem; margin-top: 10px; display: inline-block; }
+        .show-card.sold-out { opacity: 0.7; border: 2px solid #e74c3c; }
+        @media (max-width: 768px) { .hero h1 { font-size: 2rem; } .shows-grid { grid-template-columns: 1fr; } .ticket-types { grid-template-columns: 1fr; } .nav-menu { gap: 1rem; } .nav-link { font-size: 0.9rem; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🎭 BookMyShow</div>
+            <div class="nav-menu">
+                <a class="nav-link" onclick="showSection('home')">Home</a>
+                <a class="nav-link" onclick="showSection('shows')">Shows</a>
+                <a class="nav-link" id="profileLink" style="display:none" onclick="showSection('profile')">Profile</a>
+                <a class="nav-link" id="bookingsLink" style="display:none" onclick="showSection('my-bookings')">My Bookings</a>
+                <a class="nav-link" id="authBtn" onclick="showSection('login')">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <section id="home" class="section active">
+        <div class="hero">
+            <h1>Welcome to BookMyShow</h1>
+            <p>Book tickets for amazing events and shows</p>
+            <button class="btn btn-large" onclick="showSection('shows')">Browse Shows</button>
+        </div>
+    </section>
+
+    <section id="shows" class="section">
+        <div class="container">
+            <h2>Available Shows & Events</h2>
+            <div class="filters-bar">
+                <input type="text" id="searchBox" placeholder="🔍 Search shows by name..." onkeyup="searchShows()">
+                <select id="categoryFilter" onchange="applyFilters()">
+                    <option value="">All Categories</option>
+                    <option value="Concert">Concert</option>
+                    <option value="Theater">Theater</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Comedy">Comedy</option>
+                </select>
+                <input type="date" id="dateFilter" onchange="applyFilters()">
+                <button onclick="clearFilters()">Clear All</button>
+            </div>
+            <div id="showsContainer" class="shows-grid"></div>
+        </div>
+    </section>
+
+    <section id="login" class="section">
+        <div class="container">
+            <div class="auth-box">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('user-login')">User Login</button>
+                    <button class="tab" onclick="switchTab('user-register')">Register</button>
+                    <button class="tab" onclick="switchTab('admin-login')">Admin</button>
+                </div>
+                <div id="user-login" class="tab-content active">
+                    <h3>User Login</h3>
+                    <form onsubmit="userLogin(event)">
+                        <input type="email" id="userEmail" placeholder="Email" required>
+                        <input type="password" id="userPassword" placeholder="Password" required>
+                        <button type="submit" class="btn">Login</button>
+                    </form>
+                    <p><a onclick="showSection('reset-password')">Forgot Password?</a></p>
+                </div>
+                <div id="user-register" class="tab-content">
+                    <h3>User Registration</h3>
+                    <form onsubmit="userRegister(event)">
+                        <input type="text" id="regName" placeholder="Full Name" required>
+                        <input type="email" id="regEmail" placeholder="Email" required>
+                        <input type="tel" id="regMobile" placeholder="Mobile (10 digits)" pattern="[0-9]{10}" required>
+                        <input type="date" id="regDob" required>
+                        <input type="password" id="regPassword" placeholder="Password" required>
+                        <button type="submit" class="btn">Register</button>
+                    </form>
+                </div>
+                <div id="admin-login" class="tab-content">
+                    <h3>Admin Login</h3>
+                    <form onsubmit="adminLogin(event)">
+                        <input type="text" id="adminName" placeholder="Admin Name" required>
+                        <input type="password" id="adminPassword" placeholder="Admin Password" required>
+                        <button type="submit" class="btn">Login as Admin</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="reset-password" class="section">
+        <div class="container">
+            <div class="auth-box">
+                <h3>Reset Password</h3>
+                <div id="otp-request">
+                    <form onsubmit="requestOTP(event)">
+                        <input type="email" id="resetEmail" placeholder="Enter your email" required>
+                        <button type="submit" class="btn">Send OTP</button>
+                    </form>
+                </div>
+                <div id="otp-verify" style="display:none">
+                    <form onsubmit="verifyOTPAndReset(event)">
+                        <input type="text" id="otpCode" placeholder="Enter OTP" required>
+                        <input type="password" id="newPassword" placeholder="New Password" required>
+                        <button type="submit" class="btn">Reset Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="admin-dashboard" class="section">
+        <div class="container">
+            <h2>Admin Dashboard</h2>
+            <div class="dashboard-tabs">
+                <button class="tab active" onclick="switchDashboard('add-show')">Add Show</button>
+                <button class="tab" onclick="switchDashboard('manage-shows')">Manage Shows</button>
+            </div>
+            <div id="add-show" class="dashboard-content active">
+                <div id="statsSection" style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <h3>📊 Dashboard Statistics</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+                        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <h4 style="color: #667eea; margin: 0;">👥 Total Users</h4>
+                            <p id="totalUsers" style="font-size: 2rem; font-weight: bold; margin: 10px 0 0 0;">-</p>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <h4 style="color: #667eea; margin: 0;">🎭 Total Events</h4>
+                            <p id="totalEvents" style="font-size: 2rem; font-weight: bold; margin: 10px 0 0 0;">-</p>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <h4 style="color: #667eea; margin: 0;">📝 Total Bookings</h4>
+                            <p id="totalBookings" style="font-size: 2rem; font-weight: bold; margin: 10px 0 0 0;">-</p>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <h4 style="color: #667eea; margin: 0;">🎫 Tickets Sold</h4>
+                            <p id="ticketsSold" style="font-size: 2rem; font-weight: bold; margin: 10px 0 0 0;">-</p>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <h4 style="color: #667eea; margin: 0;">💰 Total Revenue</h4>
+                            <p id="totalRevenue" style="font-size: 2rem; font-weight: bold; margin: 10px 0 0 0;">₹-</p>
+                        </div>
+                    </div>
+                </div>
+                <form onsubmit="addShow(event)" class="show-form">
+                    <h3>Add New Show</h3>
+                    <input type="text" id="showName" placeholder="Show Name" required>
+                    <textarea id="showDesc" placeholder="Description" rows="3" required></textarea>
+                    <input type="text" id="venue" placeholder="Venue" required>
+                    <input type="date" id="showDate" required>
+                    <input type="time" id="showTime" required>
+                    <select id="category" required>
+                        <option value="">Select Category</option>
+                        <option value="Concert">Concert</option>
+                        <option value="Theater">Theater</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Comedy">Comedy</option>
+                    </select>
+                    <input type="url" id="imageUrl" placeholder="Image URL (optional)">
+                    
+                    <h4 style="margin-top: 20px;">🎫 New Seat System (Recommended)</h4>
+                    <div style="background: #f0f8ff; padding: 15px; border-radius: 5px; margin-bottom: 15px;">
+                        <input type="number" id="ticketPrice" placeholder="Ticket Price (₹)" min="0">
+                        <input type="number" id="totalSeats" placeholder="Total Seats" min="0">
+                        <small style="color: #666;">Leave empty to use old platinum/gold/silver system</small>
+                    </div>
+                    
+                    <div class="ticket-types">
+                        <div class="ticket-type">
+                            <h4>Platinum</h4>
+                            <input type="number" id="platinumPrice" placeholder="Price">
+                            <input type="number" id="platinumSeats" placeholder="Seats">
+                        </div>
+                        <div class="ticket-type">
+                            <h4>Gold</h4>
+                            <input type="number" id="goldPrice" placeholder="Price">
+                            <input type="number" id="goldSeats" placeholder="Seats">
+                        </div>
+                        <div class="ticket-type">
+                            <h4>Silver</h4>
+                            <input type="number" id="silverPrice" placeholder="Price">
+                            <input type="number" id="silverSeats" placeholder="Seats">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-large">Add Show</button>
+                </form>
+            </div>
+            <div id="manage-shows" class="dashboard-content">
+                <h3>All Shows</h3>
+                <div id="adminShowsList"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="profile" class="section">
+        <div class="container">
+            <h2>My Profile</h2>
+            <div class="profile-card">
+                <div id="profileContent">
+                    <p style="text-align: center; color: #999;">Loading profile...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="my-bookings" class="section">
+        <div class="container">
+            <h2>My Bookings</h2>
+            <div class="bookings-card">
+                <div id="bookingsContent">
+                    <p style="text-align: center; color: #999;">Loading bookings...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3>Book Tickets</h3>
+            <div id="bookingInfo"></div>
+            <form onsubmit="confirmBooking(event)">
+                <select id="ticketClass" required>
+                    <option value="">Select Ticket Class</option>
+                    <option value="platinum">Platinum</option>
+                    <option value="gold">Gold</option>
+                    <option value="silver">Silver</option>
+                </select>
+                <input type="number" id="ticketQuantity" placeholder="Number of Tickets" min="1" required>
+                <button type="submit" class="btn btn-large">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let currentUser = null, userType = null, selectedShow = null;
+        document.addEventListener('DOMContentLoaded', () => { checkSession(); loadShows(); });
+        function showToast(message, type = 'success') { const toast = document.getElementById('toast'); toast.textContent = message; toast.className = `toast ${type} show`; setTimeout(() => toast.classList.remove('show'), 3000); }
+        function showSection(sectionId) { 
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); 
+            document.getElementById(sectionId).classList.add('active'); 
+            if (sectionId === 'shows') loadShows(); 
+            if (sectionId === 'admin-dashboard') { loadAdminShows(); loadAdminStats(); }
+            if (sectionId === 'profile') loadUserProfile();
+            if (sectionId === 'my-bookings') loadUserBookings();
+        }
+        function switchTab(tabId) { document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active')); event.target.classList.add('active'); document.getElementById(tabId).classList.add('active'); }
+        function switchDashboard(dashId) { document.querySelectorAll('.dashboard-tabs .tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('.dashboard-content').forEach(c => c.classList.remove('active')); event.target.classList.add('active'); document.getElementById(dashId).classList.add('active'); if (dashId === 'manage-shows') loadAdminShows(); }
+        function checkSession() { currentUser = localStorage.getItem('currentUser'); userType = localStorage.getItem('userType'); if (currentUser) updateAuthButton(true); }
+        function updateAuthButton(loggedIn) { 
+            const authBtn = document.getElementById('authBtn'); 
+            const profileLink = document.getElementById('profileLink');
+            const bookingsLink = document.getElementById('bookingsLink');
+            if (loggedIn) { 
+                authBtn.textContent = 'Logout'; 
+                authBtn.onclick = () => logout(); 
+                if (userType === 'user') {
+                    profileLink.style.display = 'block';
+                    bookingsLink.style.display = 'block';
+                } else {
+                    profileLink.style.display = 'none';
+                    bookingsLink.style.display = 'none';
+                }
+            } else { 
+                authBtn.textContent = 'Login'; 
+                authBtn.onclick = () => showSection('login'); 
+                profileLink.style.display = 'none';
+                bookingsLink.style.display = 'none';
+            } 
+        }
+        async function userRegister(event) { 
+            event.preventDefault(); 
+            const userData = { 
+                userName: document.getElementById('regName').value, 
+                userEmail: document.getElementById('regEmail').value, 
+                userMobileNo: document.getElementById('regMobile').value, 
+                userDob: document.getElementById('regDob').value, 
+                userPassword: document.getElementById('regPassword').value
+            }; 
+            try { 
+                const response = await fetch('/user/register', { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify(userData) 
+                }); 
+                const message = await response.text(); 
+                
+                // If response contains error keywords, show error
+                if (message.includes('Already') || message.includes('Error') || message.includes('Failed')) {
+                    showToast(message, 'error');
+                } else {
+                    // Otherwise show success
+                    showToast(message, 'success'); 
+                    event.target.reset(); 
+                    setTimeout(() => switchTab('user-login'), 1500);
+                }
+            } catch (error) { 
+                showToast('Network error. Please try again.', 'error'); 
+            } 
+        }
+        async function userLogin(event) { 
+            event.preventDefault(); 
+            const email = document.getElementById('userEmail').value; 
+            const password = document.getElementById('userPassword').value; 
+            try { 
+                const response = await fetch(`/user/login?userEmail=${encodeURIComponent(email)}&userPassword=${encodeURIComponent(password)}`, { 
+                    method: 'POST' 
+                }); 
+                const message = await response.text(); 
+                
+                if (response.ok && message.includes('Successfully')) { 
+                    currentUser = email; 
+                    userType = 'user'; 
+                    localStorage.setItem('currentUser', email); 
+                    localStorage.setItem('userType', 'user'); 
+                    updateAuthButton(true); 
+                    showToast('Login successful!', 'success'); 
+                    console.log('User logged in:', email); // Debug log
+                    showSection('shows'); 
+                } else { 
+                    showToast(message, 'error'); 
+                } 
+            } catch (error) { 
+                showToast('Login failed: ' + error.message, 'error'); 
+            } 
+        }
+        async function adminLogin(event) { 
+            event.preventDefault(); 
+            const name = document.getElementById('adminName').value; 
+            const password = document.getElementById('adminPassword').value; 
+            try { 
+                const response = await fetch(`/admin/login?adminName=${encodeURIComponent(name)}&adminPassword=${encodeURIComponent(password)}`, { 
+                    method: 'POST' 
+                }); 
+                const message = await response.text(); 
+                
+                if (response.ok && message.includes('Successfully')) { 
+                    currentUser = name; 
+                    userType = 'admin'; 
+                    localStorage.setItem('currentUser', name); 
+                    localStorage.setItem('userType', 'admin'); 
+                    updateAuthButton(true); 
+                    showToast('Admin login successful!', 'success'); 
+                    showSection('admin-dashboard'); 
+                } else { 
+                    showToast(message, 'error'); 
+                } 
+            } catch (error) { 
+                showToast('Admin login failed: ' + error.message, 'error'); 
+            } 
+        }
+        async function logout() { try { if (userType === 'admin') { await fetch(`/admin/logout?adminName=${encodeURIComponent(currentUser)}`, { method: 'POST' }); } else { await fetch(`/user/signout?userEmail=${encodeURIComponent(currentUser)}`, { method: 'GET' }); } currentUser = null; userType = null; localStorage.removeItem('currentUser'); localStorage.removeItem('userType'); updateAuthButton(false); showToast('Logged out successfully', 'success'); showSection('home'); } catch (error) { showToast('Logout failed', 'error'); } }
+        async function requestOTP(event) { event.preventDefault(); const email = document.getElementById('resetEmail').value; try { const response = await fetch(`/user/resetPassword?userEmail=${encodeURIComponent(email)}`, { method: 'POST' }); const message = await response.text(); showToast(message, response.ok ? 'success' : 'error'); if (response.ok) { document.getElementById('otp-request').style.display = 'none'; document.getElementById('otp-verify').style.display = 'block'; showToast('OTP sent! Check Eclipse console for OTP.', 'success'); } } catch (error) { showToast('Failed to send OTP', 'error'); } }
+        async function verifyOTPAndReset(event) { event.preventDefault(); const resetData = { email: document.getElementById('resetEmail').value, otp: document.getElementById('otpCode').value, newPass: document.getElementById('newPassword').value }; try { const response = await fetch('/user/verifyOTP', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(resetData) }); const message = await response.text(); showToast(message, response.ok ? 'success' : 'error'); if (response.ok) { document.getElementById('otp-request').style.display = 'block'; document.getElementById('otp-verify').style.display = 'none'; document.getElementById('resetEmail').value = ''; document.getElementById('otpCode').value = ''; document.getElementById('newPassword').value = ''; showSection('login'); } } catch (error) { showToast('Password reset failed', 'error'); } }
+        async function loadShows() { try { const response = await fetch('/shows/allShows'); const shows = await response.json(); displayShows(shows); } catch (error) { showToast('Failed to load shows', 'error'); } }
+        
+        function displayShows(shows) {
+            const container = document.getElementById('showsContainer'); 
+            container.innerHTML = ''; 
+            if (shows.length === 0) { 
+                container.innerHTML = '<p style="text-align:center; font-size:1.2rem; color:#666;">No shows available at the moment.</p>'; 
+                return; 
+            } 
+            shows.forEach(show => { 
+                const card = document.createElement('div'); 
+                
+                // Check if show uses new seat system
+                const usesNewSystem = show.totalSeats !== null && show.totalSeats !== undefined;
+                const isSoldOut = usesNewSystem ? (show.availableSeats <= 0) : 
+                                 (show.platinumSeats + show.goldSeats + show.silverSeats <= 0);
+                
+                card.className = `show-card ${isSoldOut ? 'sold-out' : ''}`;
+                
+                const imageHtml = show.imageUrl ? `<img src="${show.imageUrl}" alt="${show.showName}" onerror="this.style.display='none'">` : '';
+                
+                let seatsInfo = '';
+                if (usesNewSystem) {
+                    // NEW SEAT SYSTEM
+                    seatsInfo = `
+                        <div class="ticket-info" style="background: #f0f8ff; padding: 15px; border-radius: 5px;">
+                            <div style="text-align: center;">
+                                <strong style="font-size: 1.2rem; color: #667eea;">₹${show.ticketPrice}</strong>
+                                <small style="display: block; margin-top: 5px;">per ticket</small>
+                            </div>
+                            <div style="margin-top: 10px; text-align: center;">
+                                <p style="margin: 5px 0;"><strong>Total Seats:</strong> ${show.totalSeats}</p>
+                                <p style="margin: 5px 0;"><strong>Booked:</strong> ${show.bookedSeats}</p>
+                                <p style="margin: 5px 0; color: ${show.availableSeats > 0 ? '#27ae60' : '#e74c3c'};"><strong>Available:</strong> ${show.availableSeats}</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // LEGACY SYSTEM
+                    seatsInfo = `
+                        <div class="ticket-info">
+                            <div class="ticket-class"><strong>₹${show.platinumPrice}</strong><small>Platinum (${show.platinumSeats})</small></div>
+                            <div class="ticket-class"><strong>₹${show.goldPrice}</strong><small>Gold (${show.goldSeats})</small></div>
+                            <div class="ticket-class"><strong>₹${show.silverPrice}</strong><small>Silver (${show.silverSeats})</small></div>
+                        </div>
+                    `;
+                }
+                
+                const soldOutBadge = isSoldOut ? '<span class="badge sold-out">🚫 SOLD OUT</span>' : '';
+                const bookButton = userType === 'user' && !isSoldOut ? 
+                    `<button class="btn" onclick='openBooking(${JSON.stringify(show).replace(/'/g, "&apos;")})'>Book Now</button>` : '';
+                
+                card.innerHTML = `
+                    ${imageHtml}
+                    <h3>${show.showName} ${soldOutBadge}</h3>
+                    <p><strong>📍 Venue:</strong> ${show.venue}</p>
+                    <p><strong>📅 Date:</strong> ${show.date}</p>
+                    <p><strong>🕐 Time:</strong> ${show.time}</p>
+                    <p><strong>🎭 Category:</strong> ${show.category || 'N/A'}</p>
+                    <p>${show.showDesc}</p>
+                    ${seatsInfo}
+                    ${bookButton}
+                `; 
+                container.appendChild(card); 
+            }); 
+        }
+        
+        async function searchShows() {
+            const keyword = document.getElementById('searchBox').value.trim();
+            if (keyword.length === 0) {
+                loadShows();
+                return;
+            }
+            if (keyword.length < 2) return;
+            
+            try {
+                const response = await fetch(`/shows/search?keyword=${encodeURIComponent(keyword)}`);
+                const shows = await response.json();
+                displayShows(shows);
+            } catch (error) {
+                showToast('Search failed', 'error');
+            }
+        }
+        
+        async function applyFilters() {
+            const category = document.getElementById('categoryFilter').value;
+            const date = document.getElementById('dateFilter').value;
+            
+            try {
+                let url = '/shows/allShows';
+                if (category && date) {
+                    url = `/shows/filterByCategoryAndDate?category=${encodeURIComponent(category)}&date=${date}`;
+                } else if (category) {
+                    url = `/shows/filterByCategory?category=${encodeURIComponent(category)}`;
+                } else if (date) {
+                    url = `/shows/filterByDate?date=${date}`;
+                }
+                
+                const response = await fetch(url);
+                const shows = await response.json();
+                displayShows(shows);
+            } catch (error) {
+                showToast('Filter failed', 'error');
+            }
+        }
+        
+        function clearFilters() {
+            document.getElementById('searchBox').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('dateFilter').value = '';
+            loadShows();
+        }
+        
+        async function loadUserProfile() {
+            if (!currentUser || userType !== 'user') {
+                document.getElementById('profileContent').innerHTML = '<p style="text-align:center;color:#e74c3c;">Please login to view profile</p>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/user/profile?userEmail=${encodeURIComponent(currentUser)}`);
+                const user = await response.json();
+                
+                document.getElementById('profileContent').innerHTML = `
+                    <h3>User Information</h3>
+                    <div class="profile-info">
+                        <div class="profile-field">
+                            <label>Full Name</label>
+                            <p>${user.userName || 'N/A'}</p>
+                        </div>
+                        <div class="profile-field">
+                            <label>Email Address</label>
+                            <p>${user.userEmail}</p>
+                        </div>
+                        <div class="profile-field">
+                            <label>Mobile Number</label>
+                            <p>${user.userMobileNo || 'N/A'}</p>
+                        </div>
+                        <div class="profile-field">
+                            <label>Date of Birth</label>
+                            <p>${user.userDob || 'N/A'}</p>
+                        </div>
+                        <div class="profile-field">
+                            <label>Account Status</label>
+                            <p>${user.status || 'Active'}</p>
+                        </div>
+                        <div class="profile-field">
+                            <label>User ID</label>
+                            <p>#${user.userId}</p>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('profileContent').innerHTML = '<p style="text-align:center;color:#e74c3c;">Failed to load profile</p>';
+                showToast('Failed to load profile', 'error');
+            }
+        }
+        
+        async function loadUserBookings() {
+            if (!currentUser || userType !== 'user') {
+                document.getElementById('bookingsContent').innerHTML = '<p style="text-align:center;color:#e74c3c;">Please login to view bookings</p>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/shows/myBookings?userEmail=${encodeURIComponent(currentUser)}`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch bookings');
+                }
+                
+                const bookings = await response.json();
+                
+                if (bookings.length === 0) {
+                    document.getElementById('bookingsContent').innerHTML = '<p style="text-align:center;color:#999;">No bookings yet. Book your first show!</p>';
+                    return;
+                }
+                
+                let totalSpent = 0;
+                let html = '';
+                
+                bookings.forEach(booking => {
+                    // Support both NEW and OLD booking schemas
+                    const isNewSchema = booking.totalAmount !== null && booking.totalAmount !== undefined;
+                    
+                    // Calculate total price based on schema
+                    const price = isNewSchema ? booking.totalAmount : booking.totalPrice;
+                    totalSpent += price || 0;
+                    
+                    // Get ticket count based on schema
+                    const tickets = isNewSchema ? 
+                                   (booking.numberOfTickets || 0) : 
+                                   (booking.ticketCount || 0);
+                    
+                    // Get class/type based on schema
+                    const ticketClass = isNewSchema ? 
+                                       'Standard' : 
+                                       (booking.classType ? booking.classType.toUpperCase() : 'N/A');
+                    
+                    // Get payment info for new schema
+                    const paymentInfo = isNewSchema ? 
+                                       `<p><strong>Payment:</strong> ${booking.paymentStatus || 'N/A'} (${booking.paymentMode || 'N/A'})</p>` : 
+                                       '';
+                    
+                    const isCancelled = booking.bookingStatus === 'CANCELLED';
+                    
+                    html += `
+                        <div class="booking-item ${isCancelled ? 'cancelled' : ''}">
+                            <div class="booking-details">
+                                <h4>${booking.showName}</h4>
+                                <p><strong>Booking ID:</strong> #${booking.bookingId}</p>
+                                <p><strong>Class:</strong> ${ticketClass} | <strong>Tickets:</strong> ${tickets}</p>
+                                <p><strong>Total Price:</strong> ₹${price || 0}</p>
+                                ${paymentInfo}
+                                <p><strong>Booking Date:</strong> ${new Date(booking.bookingDate).toLocaleDateString()}</p>
+                                <span class="badge ${isCancelled ? 'cancelled' : 'confirmed'}">${booking.bookingStatus}</span>
+                            </div>
+                            <div class="booking-actions">
+                                ${!isCancelled ? `<button class="btn btn-danger" onclick="cancelBooking(${booking.bookingId})">Cancel Booking</button>` : '<p style="color:#999;">Cancelled</p>'}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html = `<div style="text-align:right; margin-bottom:20px; font-size:1.2rem;"><strong>Total Spent: ₹${totalSpent.toFixed(2)}</strong></div>` + html;
+                document.getElementById('bookingsContent').innerHTML = html;
+            } catch (error) {
+                console.error('Bookings error:', error);
+                document.getElementById('bookingsContent').innerHTML = '<p style="text-align:center;color:#e74c3c;">Failed to load bookings. Please try again.</p>';
+                showToast('Failed to load bookings', 'error');
+            }
+        }
+        
+        async function cancelBooking(bookingId) {
+            if (!confirm('Are you sure you want to cancel this booking? Seats will be restored.')) return;
+            
+            try {
+                const response = await fetch(`/shows/cancelBooking?bookingId=${bookingId}&userEmail=${encodeURIComponent(currentUser)}`, {
+                    method: 'POST'
+                });
+                const message = await response.text();
+                
+                if (message.includes('successfully') || message.includes('cancelled')) {
+                    showToast(message, 'success');
+                    loadUserBookings(); // Reload bookings
+                } else {
+                    showToast(message, 'error');
+                }
+            } catch (error) {
+                showToast('Failed to cancel booking', 'error');
+            }
+        }
+        function openBooking(show) { if (!currentUser || userType !== 'user') { showToast('Please login as user to book tickets', 'error'); showSection('login'); return; } selectedShow = show; document.getElementById('bookingInfo').innerHTML = `<h4>${show.showName}</h4><p><strong>Venue:</strong> ${show.venue}</p><p><strong>Date & Time:</strong> ${show.date} at ${show.time}</p>`; document.getElementById('bookingModal').classList.add('active'); }
+        function closeModal() { document.getElementById('bookingModal').classList.remove('active'); document.getElementById('ticketClass').value = ''; document.getElementById('ticketQuantity').value = ''; }
+        async function confirmBooking(event) { 
+            event.preventDefault(); 
+            
+            if (!currentUser) {
+                showToast('Please login first to book tickets', 'error');
+                showSection('login');
+                closeModal();
+                return;
+            }
+            
+            console.log('Attempting booking for user:', currentUser); // Debug log
+            
+            const bookingData = { 
+                userEmail: currentUser, 
+                showName: selectedShow.showName, 
+                classType: document.getElementById('ticketClass').value, 
+                tickets: parseInt(document.getElementById('ticketQuantity').value) 
+            }; 
+            
+            console.log('Booking data:', bookingData); // Debug log
+            
+            try { 
+                const response = await fetch('/shows/book', { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify(bookingData) 
+                }); 
+                const message = await response.text(); 
+                
+                console.log('Booking response:', message); // Debug log
+                
+                // Check if booking was successful
+                if (message.includes('successfully') || message.includes('booked') || message.includes('Booking ID')) {
+                    showToast(message, 'success'); 
+                    closeModal(); 
+                    loadShows();
+                } else {
+                    showToast(message, 'error'); 
+                }
+            } catch (error) { 
+                console.error('Booking error:', error); // Debug log
+                showToast('Booking failed. Please try again.', 'error'); 
+            } 
+        }
+        let editingShow = null;
+        
+        async function loadAdminStats() {
+            try {
+                const response = await fetch('/admin/stats');
+                const stats = await response.json();
+                
+                document.getElementById('totalUsers').textContent = stats.totalUsers || 0;
+                document.getElementById('totalEvents').textContent = stats.totalEvents || 0;
+                document.getElementById('totalBookings').textContent = stats.totalBookings || 0;
+                document.getElementById('ticketsSold').textContent = stats.totalTicketsSold || 0;
+                document.getElementById('totalRevenue').textContent = '₹' + (stats.totalRevenue || 0).toFixed(2);
+            } catch (error) {
+                console.error('Failed to load admin stats:', error);
+            }
+        }
+        
+        async function addShow(event) { 
+            event.preventDefault(); 
+            
+            const ticketPrice = document.getElementById('ticketPrice').value;
+            const totalSeats = document.getElementById('totalSeats').value;
+            const imageUrl = document.getElementById('imageUrl').value;
+            
+            const showData = { 
+                showName: document.getElementById('showName').value, 
+                showDesc: document.getElementById('showDesc').value, 
+                venue: document.getElementById('venue').value, 
+                date: document.getElementById('showDate').value, 
+                time: document.getElementById('showTime').value,
+                category: document.getElementById('category').value,
+                imageUrl: imageUrl || null,
+                platinumPrice: parseInt(document.getElementById('platinumPrice').value) || 0, 
+                platinumSeats: parseInt(document.getElementById('platinumSeats').value) || 0, 
+                goldPrice: parseInt(document.getElementById('goldPrice').value) || 0, 
+                goldSeats: parseInt(document.getElementById('goldSeats').value) || 0, 
+                silverPrice: parseInt(document.getElementById('silverPrice').value) || 0, 
+                silverSeats: parseInt(document.getElementById('silverSeats').value) || 0
+            }; 
+            
+            // Add new seat system fields if provided
+            if (ticketPrice && totalSeats) {
+                showData.ticketPrice = parseFloat(ticketPrice);
+                showData.totalSeats = parseInt(totalSeats);
+                showData.bookedSeats = 0;
+            }
+            
+            try { 
+                let response;
+                if(editingShow){
+                    response=await fetch('/shows/updateShow',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(showData)});
+                }else{
+                    response=await fetch('/shows/addShow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(showData)});
+                }
+                const message = await response.text(); 
+                showToast(message, response.ok ? 'success' : 'error'); 
+                if (response.ok){event.target.reset();cancelEdit();loadAdminShows();loadAdminStats();} 
+            } catch (error) { 
+                showToast('Failed to save show', 'error'); 
+            } 
+        }
+        function editShow(show){editingShow=show;switchDashboard('add-show');document.getElementById('showName').value=show.showName;document.getElementById('showName').readOnly=true;document.getElementById('showDesc').value=show.showDesc;document.getElementById('venue').value=show.venue;document.getElementById('showDate').value=show.date;document.getElementById('showTime').value=show.time;document.getElementById('category').value=show.category||'';document.getElementById('platinumPrice').value=show.platinumPrice;document.getElementById('platinumSeats').value=show.platinumSeats;document.getElementById('goldPrice').value=show.goldPrice;document.getElementById('goldSeats').value=show.goldSeats;document.getElementById('silverPrice').value=show.silverPrice;document.getElementById('silverSeats').value=show.silverSeats;const btn=document.querySelector('#add-show form button[type="submit"]');btn.textContent='Update Show';btn.style.background='#f39c12';if(!document.getElementById('cancelEditBtn')){const cancelBtn=document.createElement('button');cancelBtn.type='button';cancelBtn.id='cancelEditBtn';cancelBtn.className='btn';cancelBtn.textContent='Cancel';cancelBtn.style.background='#95a5a6';cancelBtn.onclick=cancelEdit;btn.parentElement.appendChild(cancelBtn);}}
+        function cancelEdit(){editingShow=null;document.getElementById('showName').readOnly=false;document.querySelector('#add-show form').reset();const btn=document.querySelector('#add-show form button[type="submit"]');btn.textContent='Add Show';btn.style.background='';const cancelBtn=document.getElementById('cancelEditBtn');if(cancelBtn)cancelBtn.remove();}
+        async function loadAdminShows() { 
+            try { 
+                const response = await fetch('/shows/allShows'); 
+                const shows = await response.json(); 
+                const container = document.getElementById('adminShowsList'); 
+                container.innerHTML = ''; 
+                if (shows.length === 0) { 
+                    container.innerHTML = '<p>No shows available.</p>'; 
+                    return; 
+                } 
+                shows.forEach(show => { 
+                    const card = document.createElement('div'); 
+                    card.className = 'show-card'; 
+                    
+                    const usesNewSystem = show.totalSeats !== null && show.totalSeats !== undefined;
+                    let seatsInfo = '';
+                    let status = '';
+                    
+                    if (usesNewSystem) {
+                        status = show.availableSeats <= 0 ? '<span class="badge sold-out">SOLD OUT</span>' : '<span class="badge confirmed">ACTIVE</span>';
+                        seatsInfo = `
+                            <p><strong>Total Seats:</strong> ${show.totalSeats} | <strong>Booked:</strong> ${show.bookedSeats} | <strong>Available:</strong> ${show.availableSeats}</p>
+                            <p><strong>Ticket Price:</strong> ₹${show.ticketPrice}</p>
+                        `;
+                    } else {
+                        seatsInfo = `<p><strong>Platinum:</strong> ${show.platinumSeats} | <strong>Gold:</strong> ${show.goldSeats} | <strong>Silver:</strong> ${show.silverSeats}</p>`;
+                        status = '<span class="badge confirmed">ACTIVE</span>';
+                    }
+                    
+                    card.innerHTML = `
+                        <h3>${show.showName} ${status}</h3>
+                        <p><strong>Venue:</strong> ${show.venue}</p>
+                        <p><strong>Date:</strong> ${show.date} at ${show.time}</p>
+                        <p><strong>Category:</strong> ${show.category||'N/A'}</p>
+                        ${seatsInfo}
+                        <p>${show.showDesc}</p>
+                        <div style="display:flex;gap:10px;margin-top:15px;">
+                            <button class="btn" onclick='editShow(${JSON.stringify(show).replace(/'/g,"&apos;")})' style="flex:1">Edit</button>
+                            <button class="btn btn-danger" onclick="removeShow('${show.showName}')" style="flex:1">Remove</button>
+                        </div>
+                    `; 
+                    container.appendChild(card); 
+                }); 
+            } catch (error) { 
+                showToast('Failed to load shows', 'error'); 
+            } 
+        }
+        async function removeShow(showName) { if (!confirm(`Are you sure you want to remove "${showName}"?`)) return; try { const response = await fetch(`/shows/removeShow?showName=${encodeURIComponent(showName)}`, { method: 'POST' }); const message = await response.text(); showToast(message, response.ok ? 'success' : 'error'); if (response.ok) loadAdminShows(); } catch (error) { showToast('Failed to remove show', 'error'); } }
+    </script>
+</body>
+</html>
